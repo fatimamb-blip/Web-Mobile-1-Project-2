@@ -42,3 +42,30 @@ export function archiveListing(listingId, userId) {
 
   return api.delete(`/listings/${listingId}`, userId);
 }
+export function getCategories() {
+  return api.get('/categories');
+}
+
+export function getListingById(listingId) {
+  if (!listingId) {
+    throw new Error('Listing ID is required');
+  }
+
+  return api.get(`/listings/${listingId}`);
+}
+
+export function createListing(listingData, userId) {
+  if (!userId) {
+    throw new Error('User ID is required');
+  }
+
+  return api.post('/listings', listingData, userId);
+}
+
+export function updateListing(listingId, listingData, userId) {
+  if (!listingId || !userId) {
+    throw new Error('Listing ID and user ID are required');
+  }
+
+  return api.patch(`/listings/${listingId}`, listingData, userId);
+}
