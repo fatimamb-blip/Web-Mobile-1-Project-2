@@ -69,3 +69,42 @@ export function updateListing(listingId, listingData, userId) {
 
   return api.patch(`/listings/${listingId}`, listingData, userId);
 }
+export function getAvailability(listingId) {
+  if (!listingId) {
+    throw new Error('Listing ID is required');
+  }
+
+  return api.get(`/listings/${listingId}/availability`);
+}
+
+export function createAvailability(listingId, availabilityData, userId) {
+  if (!listingId || !userId) {
+    throw new Error('Listing ID and user ID are required');
+  }
+
+  return api.post(
+    `/listings/${listingId}/availability`,
+    availabilityData,
+    userId
+  );
+}
+
+export function updateAvailability(availabilityId, availabilityData, userId) {
+  if (!availabilityId || !userId) {
+    throw new Error('Availability ID and user ID are required');
+  }
+
+  return api.patch(
+    `/availability/${availabilityId}`,
+    availabilityData,
+    userId
+  );
+}
+
+export function deleteAvailability(availabilityId, userId) {
+  if (!availabilityId || !userId) {
+    throw new Error('Availability ID and user ID are required');
+  }
+
+  return api.delete(`/availability/${availabilityId}`, userId);
+}

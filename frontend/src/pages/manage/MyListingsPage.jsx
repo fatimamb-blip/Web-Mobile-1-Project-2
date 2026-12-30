@@ -3,7 +3,9 @@ import {
   getProviderListings,
   updateListingStatus,
   archiveListing,
-} from '../../api/listingsApi.js';import './MyListingsPage.css';
+} from '../../api/listingsApi.js';
+import AvailabilityManager from './AvailabilityManager.jsx';
+import './MyListingsPage.css';
 
 function MyListingsPage({ currentUser }) {
   if (!currentUser) {
@@ -32,6 +34,7 @@ function ProviderListings({ providerId }) {
   const [actionError, setActionError] = useState('');
 const [processingId, setProcessingId] = useState(null);
 const [refreshKey, setRefreshKey] = useState(0);
+const [expandedId, setExpandedId] = useState(null);
   useEffect(() => {
     let ignore = false;
 
@@ -221,7 +224,34 @@ async function handleArchive(listing) {
                     No available packages
                   </p>
                 )}
+{listing.status !== 'archived' && (
+  <div className="availability-section">
+    <button
+      type="button"
+      className="manage-availability-btn"
+      aria-expanded={expandedId === listing.id}
+      onClick={() =>
+        setExpandedId(
+          expandedId === listing.id ? null : listing.id
+        )
+      }
+    >
+      {expandedId === listing.id
+        ? 'Hide Availability'
+        : 'Manage Availability'}
+    </button>
 
+    {expandedId === listing.id && (
+      <AvailabilityManager
+        listing={listing}
+        userId={providerId}
+        onUpdate={() =>
+          setRefreshKey((previous) => previous + 1)
+        }
+      />
+    )}
+  </div>
+)}
 {listing.status !== 'archived' && (
   <div className="manage-card-actions">
     <a href={`/manage/${listing.id}/edit`}>

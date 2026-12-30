@@ -1,0 +1,150 @@
+.availability-manager {
+  margin-top: 18px;
+  padding: 16px;
+  background-color: #f8faf9;
+  border: 1px solid #dce5df;
+  border-radius: 12px;
+}
+
+.availability-manager h3 {
+  margin: 0 0 14px;
+  font-size: 16px;
+  color: #173b2c;
+}
+
+.availability-details p {
+  margin: 6px 0;
+  font-size: 14px;
+  color: #475569;
+}
+
+.availability-details small {
+  display: block;
+  color: #64748b;
+  margin-top: 10px;
+  font-size: 12px;
+}
+
+
+.availability-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.availability-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.availability-form input {
+  width: 100%;
+  min-width: 0;
+  padding: 11px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background-color: white;
+  color: #1f2937;
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.availability-form input:focus {
+  outline: none;
+  border-color: #16794b;
+  box-shadow: 0 0 0 3px rgba(22, 121, 75, 0.12);
+}
+
+
+.availability-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.availability-actions button {
+  flex: 1;
+  padding: 11px 12px;
+  border-radius: 8px;
+  border: 1px solid #16794b;
+  background-color: #16794b;
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.availability-actions button:hover:not(:disabled) {
+  background-color: #105c38;
+}
+
+.availability-actions button:nth-child(2) {
+  background-color: white;
+  border-color: #cbd5e1;
+  color: #475569;
+}
+
+.availability-actions button:nth-child(2):hover:not(:disabled) {
+  background-color: #e2e8f0;
+}
+
+.availability-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.availability-actions button:focus-visible {
+  outline: 3px solid #16794b;
+  outline-offset: 3px;
+}
+
+
+.availability-manager .availability-error {
+  background-color: #fef2f2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+
+.availability-manager .availability-success {
+  background-color: #ecfdf5;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+
+.availability-manager .availability-warning {
+  background-color: #fffbeb;
+  color: #92400e;
+  border: 1px solid #fde68a;
+  border-radius: 8px;
+  padding: 12px;
+  font-size: 13px;
+}
+
+
+@media (max-width: 600px) {
+  .availability-manager {
+    padding: 12px;
+  }
+
+  .availability-actions {
+    flex-direction: column;
+  }
+
+  .availability-actions button {
+    width: 100%;
+  }
+}
