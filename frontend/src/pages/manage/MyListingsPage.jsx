@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
-import { getProviderListings } from '../../api/listingsApi.js';
-import './MyListingsPage.css';
+import {
+  getProviderListings,
+  updateListingStatus,
+  archiveListing,
+} from '../../api/listingsApi.js';import './MyListingsPage.css';
 
 function MyListingsPage({ currentUser }) {
   if (!currentUser) {
@@ -26,7 +29,9 @@ function ProviderListings({ providerId }) {
   const [pagination, setPagination] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-
+  const [actionError, setActionError] = useState('');
+const [processingId, setProcessingId] = useState(null);
+const [refreshKey, setRefreshKey] = useState(0);
   useEffect(() => {
     let ignore = false;
 
@@ -61,12 +66,63 @@ function ProviderListings({ providerId }) {
     return () => {
       ignore = true;
     };
-  }, [providerId, status, page]);
+    }, [providerId, status, page, refreshKey]);
+    function handleStatusChange(newStatus) {
+  setStatus(newStatus);
+  setPage(1);
+  setActionError('');
+}
 
-  function handleStatusChange(newStatus) {
-    setStatus(newStatus);
+async function handleToggleStatus(listing) {
+  if (processingId) return;
+
+  const newStatus =
+    listing.status === 'active' ? 'inactive' : 'active';
+
+  setProcessingId(listing.id);
+  setActionError('');
+
+  try {
+    await updateListingStatus(
+      listing.id,
+      newStatus,
+      providerId
+    );
+
+    setLoading(true);
     setPage(1);
+    setRefreshKey((previous) => previous + 1);
+  } catch (err) {
+    setActionError(err.message);
+  } finally {
+    setProcessingId(null);
   }
+}
+
+async function handleArchive(listing) {
+  if (processingId) return;
+
+  const confirmed = window.confirm(
+    `Are you sure you want to archive "${listing.title}"? This action cannot be undone.`
+  );
+
+  if (!confirmed) return;
+
+  setProcessingId(listing.id);
+  setActionError('');
+
+  try {
+    await archiveListing(listing.id, providerId);
+
+    setLoading(true);
+    setPage(1);
+    setRefreshKey((previous) => previous + 1);
+  } catch (err) {
+    setActionError(err.message);
+  } finally {
+    setProcessingId(null);
+  }
+}
 
   return (
     <section className="my-listings">
@@ -94,7 +150,11 @@ function ProviderListings({ providerId }) {
           </button>
         ))}
       </div>
-
+      {actionError && (
+  <p className="listings-error" role="alert">
+    {actionError}
+  </p>
+)}
       {loading && (
         <p role="status">Loading listings...</p>
       )}
@@ -162,13 +222,35 @@ function ProviderListings({ providerId }) {
                   </p>
                 )}
 
-              {listing.status !== 'archived' && (
-                <div className="manage-card-actions">
-                  <a href={`/manage/${listing.id}/edit`}>
-                    Edit Listing
-                  </a>
-                </div>
-              )}
+{listing.status !== 'archived' && (
+  <div className="manage-card-actions">
+    <a href={`/manage/${listing.id}/edit`}>
+      Edit Listing
+    </a>
+
+    <button
+      type="button"
+      className="toggle-status-btn"
+      disabled={processingId !== null}
+      onClick={() => handleToggleStatus(listing)}
+    >
+      {processingId === listing.id
+        ? 'Processing...'
+        : listing.status === 'active'
+          ? 'Deactivate'
+          : 'Activate'}
+    </button>
+
+    <button
+      type="button"
+      className="archive-listing-btn"
+      disabled={processingId !== null}
+      onClick={() => handleArchive(listing)}
+    >
+      Archive
+    </button>
+  </div>
+)}
             </article>
           ))}
         </div>
