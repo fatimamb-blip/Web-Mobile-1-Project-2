@@ -1,0 +1,250 @@
+.listing-form-page {
+  max-width: 850px;
+  margin: 0 auto;
+  padding: 40px 24px;
+  font-family: Arial, sans-serif;
+  color: #1f2937;
+  text-align: left;
+  min-height: 100vh;
+}
+
+.listing-form-page * {
+  box-sizing: border-box;
+}
+
+
+.listing-form-header {
+  margin-bottom: 28px;
+}
+
+.listing-form-header h1 {
+  font-size: 32px;
+  font-weight: 700;
+  color: #173b2c;
+  margin: 0 0 8px;
+}
+
+.listing-form-header p {
+  color: #64748b;
+  font-size: 15px;
+  margin: 0;
+}
+
+
+.listing-form {
+  background-color: white;
+  border: 1px solid #e2e8e4;
+  border-radius: 16px;
+  padding: 32px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+}
+
+.listing-form h2 {
+  font-size: 19px;
+  color: #173b2c;
+  margin: 32px 0 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e2e8e4;
+}
+
+.listing-form h2:first-of-type {
+  margin-top: 0;
+}
+
+
+.listing-form .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.listing-form label {
+  color: #334155;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.listing-form input,
+.listing-form select,
+.listing-form textarea {
+  width: 100%;
+  padding: 13px 14px;
+  background-color: white;
+  color: #1f2937;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  font-family: inherit;
+  font-size: 15px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.listing-form input:focus,
+.listing-form select:focus,
+.listing-form textarea:focus {
+  outline: none;
+  border-color: #16794b;
+  box-shadow: 0 0 0 3px rgba(22, 121, 75, 0.12);
+}
+
+.listing-form input::placeholder,
+.listing-form textarea::placeholder {
+  color: #94a3b8;
+}
+
+.listing-form textarea {
+  resize: vertical;
+  min-height: 110px;
+}
+
+.listing-form select {
+  cursor: pointer;
+}
+
+.listing-form small {
+  color: #64748b;
+  font-size: 13px;
+}
+
+
+.listing-form .form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.discount-preview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 16px;
+  margin-bottom: 20px;
+  background-color: #ecfdf5;
+  border: 1px solid #bbf7d0;
+  border-radius: 10px;
+  color: #166534;
+}
+
+.discount-preview strong {
+  font-size: 17px;
+}
+
+.discount-preview span {
+  font-size: 14px;
+}
+
+
+.listing-form .field-error {
+  color: #b91c1c;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.listing-form .form-error {
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  border-radius: 10px;
+  padding: 15px;
+  margin-bottom: 24px;
+}
+
+.listing-form .form-success {
+  background-color: #ecfdf5;
+  border: 1px solid #bbf7d0;
+  color: #166534;
+  border-radius: 10px;
+  padding: 15px;
+  margin-bottom: 24px;
+}
+
+
+.listing-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 14px;
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid #e2e8e4;
+}
+
+.cancel-form-btn,
+.submit-listing-btn {
+  padding: 13px 24px;
+  border-radius: 9px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  text-align: center;
+  transition: background-color 0.2s;
+}
+
+.cancel-form-btn {
+  background-color: white;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+}
+
+.cancel-form-btn:hover {
+  background-color: #f1f5f9;
+  color: #334155;
+}
+
+.submit-listing-btn {
+  background-color: #16794b;
+  color: white;
+  border: 1px solid #16794b;
+}
+
+.submit-listing-btn:hover:not(:disabled) {
+  background-color: #105c38;
+}
+
+.submit-listing-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.listing-form-actions button:focus-visible,
+.listing-form-actions a:focus-visible {
+  outline: 3px solid #16794b;
+  outline-offset: 3px;
+}
+
+
+@media (max-width: 650px) {
+  .listing-form-page {
+    padding: 24px 16px;
+  }
+
+  .listing-form-header h1 {
+    font-size: 26px;
+  }
+
+  .listing-form {
+    padding: 20px;
+  }
+
+  .listing-form .form-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .listing-form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .cancel-form-btn,
+  .submit-listing-btn {
+    width: 100%;
+  }
+
+  .discount-preview {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
