@@ -18,6 +18,7 @@ import { useUser } from "./shared/UserContext.jsx";
 import DiscoveryPage from "./features/discovery/DiscoveryPage.jsx";
 import ProfilePage from "./features/profiles/ProfilePage.jsx";
 import PublicProfilePage from "./features/profiles/PublicProfilePage.jsx";
+import PickupPlannerPage from "./features/pickups/PickupPlannerPage.jsx";
 
 function ListingFormRoute({ currentUser }) {
   const { id } = useParams();
@@ -51,6 +52,7 @@ export default function App() {
           <Route path="dashboard" element={<h2>Dashboard</h2>} />
           <Route path="transactions" element={<TransactionsPage />} />
           <Route path="transactions/:id" element={<TransactionDetails />} />
+          <Route path="pickups" element={<PickupPlannerPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>

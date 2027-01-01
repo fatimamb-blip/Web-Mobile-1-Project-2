@@ -16,6 +16,7 @@ export default function Layout() {
           {user && <NavLink to="/favourites">Favourites</NavLink>}
           {user?.roles.includes("provider") && <NavLink to="/manage">Manage</NavLink>}
           {user && <NavLink to="/transactions">Transactions</NavLink>}
+          {user?.roles.includes("consumer") && <NavLink to="/pickups">Pickup planner</NavLink>}
           {user && <NavLink to="/dashboard">Dashboard</NavLink>}
           {user && <NavLink to="/profile">Profile</NavLink>}
         </nav>
