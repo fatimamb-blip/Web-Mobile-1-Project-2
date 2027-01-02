@@ -1,7 +1,22 @@
-export function getTransactionActions(status, role, pickupEnd) {
+
+export function getTransactionActions(
+  status,
+  role,
+  pickupEnd,
+  pickupStart,
+  now = Date.now()
+) {
+  const pickupEnded =
+    pickupEnd && now >= new Date(pickupEnd).getTime();
+
+  const pickupStarted =
+    pickupStart && now >= new Date(pickupStart).getTime();
+
   if (status === "pending") {
     if (role === "provider") {
-      return ["confirmed", "rejected"];
+      return pickupEnded
+        ? ["rejected"]
+        : ["confirmed", "rejected"];
     }
 
     if (role === "consumer") {
@@ -11,7 +26,9 @@ export function getTransactionActions(status, role, pickupEnd) {
 
   if (status === "confirmed") {
     if (role === "provider") {
-      return ["in_progress", "cancelled"];
+      return pickupEnded
+        ? ["cancelled"]
+        : ["in_progress", "cancelled"];
     }
 
     if (role === "consumer") {
@@ -20,14 +37,17 @@ export function getTransactionActions(status, role, pickupEnd) {
   }
 
   if (status === "in_progress" && role === "provider") {
-    const pickupEnded =
-      pickupEnd && Date.now() >= new Date(pickupEnd).getTime();
+    const actions = [];
 
-    if (pickupEnded) {
-      return ["completed", "cancelled"];
+    if (pickupStarted) {
+      actions.push("completed");
     }
 
-    return ["completed"];
+    if (pickupEnded) {
+      actions.push("cancelled");
+    }
+
+    return actions;
   }
 
   return [];

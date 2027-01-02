@@ -1,4 +1,5 @@
-import { useState } from "react";
+
+import { useEffect, useState } from "react";
 import { getTransactionActions } from "../utils/transactionRules";
 
 const actionLabels = {
@@ -14,15 +15,27 @@ export default function TransactionActions({
   status,
   role,
   pickupEnd,
+  pickupStart,
   onAction,
   busy = false
 }) {
   const [reason, setReason] = useState("");
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setNow(Date.now());
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, []);
 
   const actions = getTransactionActions(
     status,
     role,
-    pickupEnd
+    pickupEnd,
+    pickupStart,
+    now
   );
 
   const requiresReason =
