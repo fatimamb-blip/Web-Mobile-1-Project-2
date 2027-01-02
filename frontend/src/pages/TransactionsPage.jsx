@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useUser } from "../shared/UserContext.jsx";
 
 import TransactionCard from "../components/TransactionCard";
 import Loading from "../components/Loading";
@@ -8,29 +8,27 @@ import ErrorMessage from "../components/ErrorMessage";
 import { getTransactions } from "../api/transactionsApi";
 
 export default function TransactionsPage() {
-  const [params, setParams] = useSearchParams();
-  const userId = params.get("user") || "usr-001";
+  const { user, loading, error } = useUser();
+
+  if (loading) return <Loading />;
+
+  if (error) {
+    return <ErrorMessage message={error} />;
+  }
+
+  if (!user) {
+    return <p>Please select a user first.</p>;
+  }
 
   return (
     <section>
       <h2>My Transactions</h2>
 
-      <label>
-        Test user:{" "}
-        <select
-          value={userId}
-          onChange={(e) =>
-            setParams({ user: e.target.value })
-          }
-        >
-          <option value="usr-001">Business</option>
-          <option value="usr-021">Customer</option>
-        </select>
-      </label>
+      <p>Current user: {user.name}</p>
 
       <TransactionList
-        key={userId}
-        userId={userId}
+        key={user.id}
+        userId={user.id}
       />
     </section>
   );
@@ -104,7 +102,6 @@ function TransactionList({ userId }) {
         <TransactionCard
           key={transaction.id}
           transaction={transaction}
-          userId={userId}
         />
       ))}
 
@@ -118,7 +115,6 @@ function TransactionList({ userId }) {
         <TransactionCard
           key={transaction.id}
           transaction={transaction}
-          userId={userId}
         />
       ))}
     </>

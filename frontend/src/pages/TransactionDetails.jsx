@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
-import { useParams, useSearchParams, Link } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
+import { useUser } from "../shared/UserContext.jsx";
 
 import Loading from "../components/Loading";
 import ErrorMessage from "../components/ErrorMessage";
@@ -14,14 +15,23 @@ import {
 
 export default function TransactionDetails() {
   const { id } = useParams();
-  const [params] = useSearchParams();
-  const userId = params.get("user") || "usr-001";
+  const { user, loading, error } = useUser();
+
+  if (loading) return <Loading />;
+
+  if (error) {
+    return <ErrorMessage message={error} />;
+  }
+
+  if (!user) {
+    return <p>Please select a user first.</p>;
+  }
 
   return (
     <TransactionContent
-      key={`${id}-${userId}`}
+      key={`${id}-${user.id}`}
       id={id}
-      userId={userId}
+      userId={user.id}
     />
   );
 }
@@ -152,6 +162,7 @@ function TransactionContent({ id, userId }) {
         status={transaction.status}
         role={role}
         pickupEnd={snapshot.endAt}
+        pickupStart={snapshot.startAt}
         onAction={handleAction}
         busy={busy}
       />
@@ -160,7 +171,7 @@ function TransactionContent({ id, userId }) {
         history={transaction.statusHistory}
       />
 
-      <Link to={`/transactions?user=${userId}`}>
+      <Link to="/transactions">
         Back to Transactions
       </Link>
     </section>

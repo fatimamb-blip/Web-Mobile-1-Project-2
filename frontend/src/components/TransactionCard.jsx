@@ -1,9 +1,7 @@
 import { Link } from "react-router-dom";
 
 export default function TransactionCard({
-  transaction,
-  userId
-}) {
+  transaction}) {
   return (
     <article>
       <h3>{transaction.listingSnapshot.title}</h3>
@@ -19,7 +17,7 @@ export default function TransactionCard({
         Pickup: {transaction.listingSnapshot.pickupLocation}
       </p>
 
-      <Link to={`/transactions/${transaction.id}?user=${userId}`}>
+      <Link to={`/transactions/${transaction.id}`}>
         View details
       </Link>
 
