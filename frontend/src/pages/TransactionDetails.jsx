@@ -1,27 +1,102 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams, useSearchParams, Link } from "react-router-dom";
+
+import Loading from "../components/Loading";
+import ErrorMessage from "../components/ErrorMessage";
 import TransactionActions from "../components/TransactionActions";
 import TransactionHistory from "../components/TransactionHistory";
-import ErrorMessage from "../components/ErrorMessage";
-import { getTransactionActions } from "../utils/transactionRules";
+
 import {
-  getDemoTransactions,
-  saveDemoTransactions
-} from "../data/demoTransactionStore";
+  getTransactionById,
+  updateTransactionStatus
+} from "../api/transactionsApi";
 
 export default function TransactionDetails() {
   const { id } = useParams();
   const [params] = useSearchParams();
+  const userId = params.get("user") || "usr-001";
 
-  const userId = Number(params.get("user") || 1);
-
-  const [transactions, setTransactions] =
-    useState(getDemoTransactions);
-
-  const transaction = transactions.find(
-    (item) => String(item.id) === id
+  return (
+    <TransactionContent
+      key={`${id}-${userId}`}
+      id={id}
+      userId={userId}
+    />
   );
+}
+
+function TransactionContent({ id, userId }) {
+  const [transaction, setTransaction] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [actionError, setActionError] = useState("");
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  useEffect(() => {
+    let ignore = false;
+
+    async function loadTransaction() {
+      setLoading(true);
+      setError("");
+
+      try {
+        const result = await getTransactionById(id, userId);
+
+        if (!ignore) {
+          setTransaction(result);
+        }
+      } catch (err) {
+        if (!ignore) {
+          setError(err.message);
+        }
+      } finally {
+        if (!ignore) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadTransaction();
+
+    return () => {
+      ignore = true;
+    };
+  }, [id, userId, refreshKey]);
+
+  async function handleAction(status, reason) {
+    if (busy) return;
+
+    setBusy(true);
+    setActionError("");
+
+    try {
+      await updateTransactionStatus(
+        id,
+        status,
+        userId,
+        reason
+      );
+    } catch (err) {
+      setActionError(err.message);
+    } finally {
+      setLoading(true);
+      setRefreshKey((key) => key + 1);
+      setBusy(false);
+    }
+  }
+
+  if (loading) return <Loading />;
+
+  if (error) {
+    return (
+      <ErrorMessage
+        message={error}
+        onRetry={() => setRefreshKey((key) => key + 1)}
+      />
+    );
+  }
 
   if (!transaction) {
     return <ErrorMessage message="Transaction not found." />;
@@ -38,45 +113,7 @@ export default function TransactionDetails() {
     return <ErrorMessage message="Access denied." />;
   }
 
-  function handleAction(newStatus, reason) {
-    const allowed = getTransactionActions(
-      transaction.status,
-      role,
-      transaction.pickupEnd
-    );
-
-    if (!allowed.includes(newStatus)) {
-      return;
-    }
-
-    if (
-      transaction.status === "in_progress" &&
-      newStatus === "cancelled" &&
-      !reason?.trim()
-    ) {
-      return;
-    }
-
-    const updated = transactions.map((item) =>
-      item.id === transaction.id
-        ? {
-            ...item,
-            status: newStatus,
-            history: [
-              ...(item.history || []),
-              {
-                status: newStatus,
-                changedAt: new Date().toISOString(),
-                reason: reason
-              }
-            ]
-          }
-        : item
-    );
-
-    saveDemoTransactions(updated);
-    setTransactions(updated);
-  }
+  const snapshot = transaction.listingSnapshot;
 
   return (
     <section>
@@ -84,9 +121,9 @@ export default function TransactionDetails() {
 
       <p>Transaction ID: {transaction.id}</p>
 
-      <h3>{transaction.title}</h3>
+      <h3>{snapshot.title}</h3>
 
-      <p>Current status: {transaction.status}</p>
+      <p>Status: {transaction.status}</p>
       <p>Quantity: {transaction.quantity}</p>
       <p>User role: {role}</p>
 
@@ -94,23 +131,33 @@ export default function TransactionDetails() {
         Total: {(transaction.totalPrice / 100).toFixed(2)} AZN
       </p>
 
-      {transaction.pickupEnd && (
-        <p>
-          Pickup ends:{" "}
-          {new Date(transaction.pickupEnd).toLocaleString()}
-        </p>
+      <p>Pickup location: {snapshot.pickupLocation}</p>
+
+      <p>
+        Pickup starts:{" "}
+        {new Date(snapshot.startAt).toLocaleString()}
+      </p>
+
+      <p>
+        Pickup ends:{" "}
+        {new Date(snapshot.endAt).toLocaleString()}
+      </p>
+
+      {actionError && (
+        <ErrorMessage message={actionError} />
       )}
 
       <TransactionActions
-        key={`${id}-${userId}-${transaction.status}`}
+        key={transaction.status}
         status={transaction.status}
         role={role}
-        pickupEnd={transaction.pickupEnd}
+        pickupEnd={snapshot.endAt}
         onAction={handleAction}
+        busy={busy}
       />
 
       <TransactionHistory
-        history={transaction.history}
+        history={transaction.statusHistory}
       />
 
       <Link to={`/transactions?user=${userId}`}>
