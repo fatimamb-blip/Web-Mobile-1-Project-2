@@ -1,6 +1,4 @@
-export default function TransactionHistory({
-  history = []
-}) {
+export default function TransactionHistory({ history = [] }) {
   return (
     <section>
       <h3>Status History</h3>
@@ -8,19 +6,21 @@ export default function TransactionHistory({
       {history.length === 0 ? (
         <p>No status history available.</p>
       ) : (
-        <ul>
+        <ol>
           {history.map((entry, index) => (
-            <li key={entry.id ?? index}>
+            <li key={entry.id ?? `${entry.status}-${index}`}>
               <strong>{entry.status}</strong>
-              {" - "}
-              {new Date(entry.changedAt).toLocaleString()}
+
+              {entry.changedAt && (
+                <> - {new Date(entry.changedAt).toLocaleString()}</>
+              )}
 
               {entry.reason && (
                 <p>Reason: {entry.reason}</p>
               )}
             </li>
           ))}
-        </ul>
+        </ol>
       )}
     </section>
   );
